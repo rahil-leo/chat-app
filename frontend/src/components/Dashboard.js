@@ -5,7 +5,7 @@ import Messaging from './Messaging';
 import ThemeToggle from './ThemeToggle';
 import '../styles/Dashboard.css';
 
-const API_URL = 'http://localhost:5000/api/auth';
+const API_URL = 'https://chat-app-ah3u.onrender.com/api/auth';
 
 const Dashboard = ({ onLogout }) => {
   const navigate = useNavigate();

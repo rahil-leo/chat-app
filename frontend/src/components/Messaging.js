@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import '../styles/Messaging.css';
 
-const API_URL = 'http://localhost:5000/api/messages';
+const API_URL = 'https://chat-app-ah3u.onrender.com/api/messages';
 
 const Messaging = ({ selectedUser, currentUserEmail }) => {
   const [messages, setMessages] = useState([]);

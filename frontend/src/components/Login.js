@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/Auth.css';
 
-const API_URL = 'http://localhost:5000/api/auth';
+const API_URL = 'https://chat-app-ah3u.onrender.com/api/auth';
 
 const Login = ({ onLoginSuccess, onSignupClick }) => {
   const navigate = useNavigate();
