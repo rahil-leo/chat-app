@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import UsersList from './UsersList';
 import Messaging from './Messaging';
@@ -14,6 +14,27 @@ const Dashboard = ({ onLogout }) => {
   const [loading, setLoading] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(true);
 
+  const fetchUser = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch user');
+      }
+
+      const data = await response.json();
+      setUser(data.user);
+    } catch (error) {
+      console.error(error);
+      onLogout();
+    } finally {
+      setLoading(false);
+    }
+  }, [onLogout]);
+
   useEffect(() => {
     // Load saved theme preference
     const savedTheme = localStorage.getItem('theme');
@@ -22,7 +43,7 @@ const Dashboard = ({ onLogout }) => {
     applyTheme(darkMode);
     
     fetchUser();
-  }, []);
+  }, [fetchUser]);
 
   const applyTheme = (isDark) => {
     if (isDark) {
@@ -40,28 +61,6 @@ const Dashboard = ({ onLogout }) => {
     const newMode = !isDarkMode;
     setIsDarkMode(newMode);
     applyTheme(newMode);
-  };
-
-  const fetchUser = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_URL}/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch user');
-      }
-
-      const data = await response.json();
-      setUser(data.user);
-    } catch (error) {
-      console.error('Failed to fetch user:', error);
-      onLogout();
-      navigate('/login');
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleLogout = () => {

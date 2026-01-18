@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import '../styles/Messaging.css';
 
 const API_URL = 'https://chat-app-ah3u.onrender.com/api/messages';
@@ -10,22 +10,7 @@ const Messaging = ({ selectedUser, currentUserEmail }) => {
   const [error, setError] = useState('');
   const messagesEndRef = useRef(null);
 
-  useEffect(() => {
-    if (selectedUser) {
-      fetchMessages();
-      markAsRead();
-    }
-  }, [selectedUser]);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/${selectedUser._id}`, {
@@ -42,9 +27,9 @@ const Messaging = ({ selectedUser, currentUserEmail }) => {
       setError('Failed to load messages');
       console.error(err);
     }
-  };
+  }, [selectedUser]);
 
-  const markAsRead = async () => {
+  const markAsRead = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
       await fetch(`${API_URL}/read/${selectedUser._id}`, {
@@ -54,7 +39,14 @@ const Messaging = ({ selectedUser, currentUserEmail }) => {
     } catch (err) {
       console.error('Failed to mark as read:', err);
     }
-  };
+  }, [selectedUser]);
+
+  useEffect(() => {
+    if (selectedUser) {
+      fetchMessages();
+      markAsRead();
+    }
+  }, [selectedUser, fetchMessages, markAsRead]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
